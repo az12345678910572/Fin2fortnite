@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pega</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: #0a0a0a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .bg-glow { position: fixed; width: 500px; height: 500px; border-radius: 50%; filter: blur(150px); opacity: 0.15; }
+        .bg-glow.purple { background: #a855f7; top: -150px; right: -100px; }
+        .bg-glow.blue { background: #3b82f6; bottom: -150px; left: -100px; }
+
+        .online-counter {
+            position: fixed; top: 30px; right: 30px; z-index: 10;
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 18px; border: 1px solid rgba(34,197,94,0.2); border-radius: 12px;
+            background: rgba(34,197,94,0.05);
+        }
+        .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.6); animation: pulse 2s ease-in-out infinite; }
+        .online-text { color: rgba(255,255,255,0.5); font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; }
+        .online-count { color: #22c55e; font-weight: 700; }
+
+        .content { position: relative; z-index: 1; text-align: center; }
+
+        .name {
+            font-size: 5rem; font-weight: 900; letter-spacing: 8px; text-transform: uppercase;
+            background: linear-gradient(135deg, #a855f7, #3b82f6, #ec4899);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            animation: glow-text 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-text {
+            from { filter: drop-shadow(0 0 10px rgba(168,85,247,0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(59,130,246,0.5)); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .buttons { display: flex; gap: 20px; margin-top: 50px; justify-content: center; }
+
+        .btn {
+            padding: 18px 36px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+            background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); color: #fff;
+            font-size: 1rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+        }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.02); border-color: rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.07);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(168,85,247,0.1);
+        }
+
+        .btn:active { transform: translateY(-2px) scale(0.98); }
+
+        .back-btn {
+            position: fixed; top: 30px; left: 30px; z-index: 10;
+            padding: 10px 20px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5);
+            font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+        }
+
+        .back-btn:hover { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            z-index: 100; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal {
+            background: #111; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            padding: 40px; max-width: 600px; width: 90%; max-height: 80vh;
+            overflow-y: auto; position: relative;
+            transform: scale(0.9) translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+        }
+        .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+
+        .modal-close {
+            position: absolute; top: 15px; right: 20px; background: none; border: none;
+            color: rgba(255,255,255,0.4); font-size: 1.5rem; cursor: pointer; transition: color 0.2s;
+        }
+        .modal-close:hover { color: #fff; }
+
+        .modal-title {
+            font-size: 1.5rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #a855f7, #3b82f6);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .modal-text {
+            color: rgba(255,255,255,0.7); font-size: 0.95rem; line-height: 1.8;
+            white-space: pre-wrap; font-family: 'Courier New', monospace;
+        }
+
+        .download-btn {
+            display: inline-block; margin-top: 25px; padding: 14px 28px;
+            border: 1px solid rgba(168,85,247,0.3); border-radius: 12px;
+            background: rgba(168,85,247,0.1); color: #a855f7;
+            font-size: 0.9rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+            text-decoration: none; cursor: pointer; transition: all 0.3s ease;
+        }
+        .download-btn:hover {
+            background: rgba(168,85,247,0.2); border-color: rgba(168,85,247,0.5);
+            transform: translateY(-2px); box-shadow: 0 10px 30px rgba(168,85,247,0.15);
+        }
+
+        .modal::-webkit-scrollbar { width: 6px; }
+        .modal::-webkit-scrollbar-track { background: transparent; }
+        .modal::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+        .viewer-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 200;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease; cursor: pointer;
+        }
+        .viewer-overlay.active { opacity: 1; visibility: visible; }
+
+        .viewer-overlay img {
+            max-width: 90vw; max-height: 85vh; border-radius: 12px;
+            box-shadow: 0 0 60px rgba(0,0,0,0.5);
+            transform: scale(0.85);
+            transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+        }
+        .viewer-overlay.active img { transform: scale(1); }
+
+        .viewer-close {
+            position: absolute; top: 25px; right: 30px;
+            width: 45px; height: 45px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+            color: #fff; font-size: 1.3rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease; z-index: 210;
+        }
+        .viewer-close:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+
+        .screen-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 14px 18px; border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px; background: rgba(255,255,255,0.02); margin-bottom: 10px;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .screen-row:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
+
+        .screen-icon {
+            width: 40px; height: 40px; border-radius: 8px;
+            background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(59,130,246,0.2));
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+
+        .screen-name {
+            color: rgba(255,255,255,0.7); font-family: 'Courier New', monospace;
+            font-size: 0.95rem; letter-spacing: 1px;
+        }
+
+        .screen-view {
+            margin-left: auto; color: rgba(168,85,247,0.6); font-size: 0.8rem;
+            letter-spacing: 1px; text-transform: uppercase; transition: color 0.2s;
+        }
+        .screen-row:hover .screen-view { color: #a855f7; }
+
+        .page-transition {
+            position: fixed; inset: 0; background: #0a0a0a; z-index: 999;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .page-transition.out { opacity: 1; pointer-events: all; }
+        .page-transition.in { opacity: 0; }
+    </style>
+</head>
+<body>
+    <div class="page-transition in" id="page-transition"></div>
+
+    <div class="bg-grid"></div>
+    <div class="bg-glow purple"></div>
+    <div class="bg-glow blue"></div>
+
+    <div class="online-counter">
+        <div class="online-dot"></div>
+        <span class="online-text"><span class="online-count" id="online-count">0</span> en ligne</span>
+    </div>
+
+    <a href="index.html" class="back-btn" onclick="return goTo(event, 'index.html')">Retour</a>
+
+    <div class="content">
+        <h1 class="name" style="animation-delay:0.2s">Pega</h1>
+        <div class="buttons">
+            <button class="btn" onclick="openModal('infos')" style="animation: fadeUp 0.5s ease 0.5s both">Informations</button>
+            <button class="btn" onclick="openModal('screen')" style="animation: fadeUp 0.5s ease 0.65s both">Screen</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-infos">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('infos')">&times;</button>
+            <h2 class="modal-title">Informations</h2>
+            <pre class="modal-text" id="infos-content">Chargement...</pre>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-screen">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('screen')">&times;</button>
+            <h2 class="modal-title">Screens</h2>
+            <div id="screens-content">
+                <p style="color: rgba(255,255,255,0.4);">Chargement...</p>
+            </div>
+            <a href="/api/download?pseudo=pega" class="download-btn" id="download-btn" style="display:none;">Telecharger les photos</a>
+        </div>
+    </div>
+
+    <div class="viewer-overlay" id="viewer" onclick="closeViewer()">
+        <button class="viewer-close" onclick="closeViewer()">&times;</button>
+        <img id="viewer-img" src="" alt="screen">
+    </div>
+
+    <script>
+        var transitioning = false;
+        var PSEUDO = 'pega';
+
+        function goTo(e, url) {
+            e.preventDefault();
+            if (transitioning) return;
+            transitioning = true;
+            var el = document.getElementById('page-transition');
+            el.classList.remove('in');
+            el.classList.add('out');
+            setTimeout(function() { window.location.href = url; }, 400);
+            return false;
+        }
+
+        window.addEventListener('load', function() {
+            document.getElementById('page-transition').classList.remove('out');
+        });
+
+        var visitorId = 'v_' + Math.random().toString(36).substr(2, 9);
+
+        function heartbeat() {
+            fetch('/api/heartbeat?id=' + visitorId)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    var el = document.getElementById('online-count');
+                    if (el) el.textContent = data.online;
+                })
+                .catch(function() {});
+        }
+
+        heartbeat();
+        setInterval(heartbeat, 5000);
+
+        function loadInfos() {
+            fetch('/' + PSEUDO + '/infos.txt?' + Date.now())
+                .then(function(r) { return r.text(); })
+                .then(function(text) {
+                    document.getElementById('infos-content').textContent = text;
+                })
+                .catch(function() {
+                    document.getElementById('infos-content').textContent = 'Aucune info disponible.';
+                });
+        }
+
+        function openViewer(src) {
+            document.getElementById('viewer-img').src = src;
+            document.getElementById('viewer').classList.add('active');
+        }
+
+        function closeViewer() {
+            document.getElementById('viewer').classList.remove('active');
+            document.getElementById('viewer-img').src = '';
+        }
+
+        function loadScreens() {
+            var container = document.getElementById('screens-content');
+            var dlBtn = document.getElementById('download-btn');
+            container.innerHTML = '';
+            dlBtn.style.display = 'none';
+
+            fetch('/api/list?dir=' + PSEUDO + '/screen')
+                .then(function(r) { return r.json(); })
+                .then(function(files) {
+                    if (files.length === 0) {
+                        container.innerHTML = '<p style="color: rgba(255,255,255,0.4);">Aucun screen disponible.</p>';
+                        return;
+                    }
+                    dlBtn.style.display = 'inline-block';
+                    files.forEach(function(file) {
+                        var row = document.createElement('div');
+                        row.className = 'screen-row';
+                        row.onclick = function() { openViewer(PSEUDO + '/screen/' + encodeURIComponent(file)); };
+
+                        var icon = document.createElement('div');
+                        icon.className = 'screen-icon';
+                        icon.textContent = '\uD83D\uDDBC';
+
+                        var name = document.createElement('span');
+                        name.className = 'screen-name';
+                        name.textContent = file;
+
+                        var view = document.createElement('span');
+                        view.className = 'screen-view';
+                        view.textContent = 'Voir';
+
+                        row.appendChild(icon);
+                        row.appendChild(name);
+                        row.appendChild(view);
+                        container.appendChild(row);
+                    });
+                })
+                .catch(function() {
+                    container.innerHTML = '<p style="color: rgba(255,255,255,0.4);">Erreur de chargement.</p>';
+                });
+        }
+
+        function openModal(type) {
+            if (type === 'infos') loadInfos();
+            if (type === 'screen') loadScreens();
+            document.getElementById('modal-' + type).classList.add('active');
+        }
+
+        function closeModal(type) {
+            document.getElementById('modal-' + type).classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeViewer();
+                document.querySelectorAll('.modal-overlay').forEach(function(o) { o.classList.remove('active'); });
+            }
+        });
+    </script>
+</body>
+</html>

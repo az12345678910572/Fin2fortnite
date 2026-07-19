@@ -1,0 +1,34 @@
+=== Source ===
+Id : 18895752
+Id Psp : 24-UVDP-JVAK
+Organisme : CAF
+Situation : jeune
+Allocataire Code Organisme : 301
+A Valider : false
+Exercice Id : 3
+
+────────────────────────────
+=== État Civil ===
+Nom : OUAAFFI
+Prenom : WASSIM
+Date Naissance : 2009-02-21
+Genre : M
+Allocataire Nom : BRIAL
+Allocataire Prenom : CELINE
+Nom Complet : WASSIM OUAAFFI
+
+────────────────────────────
+=== Contact ===
+Allocataire Qualite : Mme
+Allocataire Matricule : 1579123
+Allocataire Telephone : 0619097122
+Allocataire Courriel : celine.brial@orange.fr
+
+────────────────────────────
+=== Adresse ===
+Adresse Voie : 1 RUE JULES RAIMU
+Adresse Code Postal : 30900
+Adresse Commune : NIMES
+Adresse Code Insee : 30189
+Adresse Cplt Adresse : APPARTEMENT B02 RESIDENCE NEYLA
+

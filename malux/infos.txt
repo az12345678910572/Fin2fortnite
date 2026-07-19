@@ -1,0 +1,38 @@
+=== Source ===
+Id : 2063033
+Id Psp : 1TWP-TBF9
+Organisme : CAF
+Situation : Jeune
+Allocataire Code Organisme : 401
+Exercice Id : 1
+
+────────────────────────────
+=== État Civil ===
+Nom : PALLANCA
+Prenom : GIANNI
+Date Naissance : 2011-08-10
+Genre : M
+Allocataire Prenom : SANDRA
+Allocataire Nom : PALLANCA
+Adresse Nom Adresse Postale : MME PALLANCA SANDRA
+Nom Complet : GIANNI PALLANCA
+
+────────────────────────────
+=== Contact ===
+Allocataire Qualite : MME
+Allocataire Courriel : MSANDRA06@GMAIL.COM
+Allocataire Telephone : 0619302663
+Allocataire Matricule : 0587367
+
+────────────────────────────
+=== Adresse ===
+Adresse Voie : 420 ROUTE DU POURTAOU
+Adresse Code Postal : 40300
+Adresse Code Insee : 40077
+Adresse Commune : CAUNEILLE
+
+────────────────────────────
+=== Autres ===
+Created At : 2022-09-01
+Updated At : 2022-09-01
+Refuser : false
